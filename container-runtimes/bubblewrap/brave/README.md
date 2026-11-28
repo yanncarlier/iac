@@ -5,6 +5,12 @@
 sudo apt install bubblewrap
 chmod +x ./*.sh
 ```
+Installing
+
+```
+cp ./brave-bwrap.sh ~/.local/bin/
+```
+
 Create a config file for the instance:  
 
 ```
