@@ -44,9 +44,7 @@ Launch a container and a VM:
 
 ```bash
 lxc launch ubuntu:26.04 u2604
-
-lxc launch ubuntu:24.04 u2404
-lxc launch ubuntu:24.04 u2404-vm --vm
+lxc launch ubuntu:26.04 u2604-vm --vm
 
 
 sudo ufw status verbose
