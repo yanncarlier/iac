@@ -28,6 +28,13 @@
 #   BRAVE_PROXY="socks5://host:port" (default: none)
 #   BRAVE_EXTRA_FLAGS="--flag1 --flag2"
 #   BRAVE_BIN=/path/to/brave-browser (default: auto-detect)
+#   BRAVE_DIE_WITH_PARENT=1|0        (default: 0; 1 = tie the sandbox to the
+#                                     launching process, killing it when that
+#                                     process exits. Do NOT enable this for
+#                                     detached launches such as
+#                                     launch-brave-all.sh — the launcher exits
+#                                     right after starting the instances and
+#                                     every browser would be killed.)
 
 set -euo pipefail
 
@@ -107,6 +114,7 @@ CONF_FILE="$BASE_DIR/$NAME.conf"
 : "${BRAVE_PROXY:=}"
 : "${BRAVE_EXTRA_FLAGS:=}"
 : "${BRAVE_BIN:=}"
+: "${BRAVE_DIE_WITH_PARENT:=0}"
 
 mkdir -p "$BASE_DIR"
 mkdir -p -m 700 "$INSTANCE_DIR"
@@ -178,7 +186,6 @@ BWRAP_ARGS=(
     # Namespaces: user, pid, ipc, uts, cgroup, net. Network is re-shared below.
     --unshare-all
     --share-net
-    --die-with-parent
     --new-session
     --hostname "brave-$NAME"
 
@@ -209,6 +216,14 @@ BWRAP_ARGS=(
 # lib64 only exists on some architectures (e.g. amd64)
 if [ -e /lib64 ]; then
     BWRAP_ARGS+=(--symlink usr/lib64 /lib64)
+fi
+
+# --die-with-parent kills the sandbox when the process that launched bwrap
+# exits. That is exactly what happens to launch-brave-all.sh: it exits right
+# after starting the instances, killing every browser with it. Detached
+# launches need this OFF, so it is opt-in (see BRAVE_DIE_WITH_PARENT above).
+if [ "$BRAVE_DIE_WITH_PARENT" = "1" ]; then
+    BWRAP_ARGS+=(--die-with-parent)
 fi
 
 # Selected, read-only pieces of /etc (networking, TLS, fonts, time, loader)
