@@ -31,6 +31,25 @@ Launch five (or more) at once
 ./brave-launch-all.sh alpha beta gamma
 ```
 
+### Logs and terminal noise
+
+By default `brave-bwrap.sh` sends browser output to `/dev/null`, the same as
+`brave-launch-all.sh`, so the terminal stays clean. Lines like
+`ERROR:dbus/bus.cc ... Failed to connect to the bus` are expected and
+harmless: the sandbox deliberately does not pass the host D-Bus into the
+instance, so Brave logs an error each time it probes it (battery status via
+UPower, media keys, desktop integration, ...) and then continues normally.
+
+If an instance misbehaves, send its output to a file instead and watch it:
+
+```
+BRAVE_LOG=example.log ./brave-bwrap.sh example   # -> ~/brave-instances/example.log
+tail -f ~/brave-instances/example.log
+```
+
+Absolute paths work too (`BRAVE_LOG=/tmp/example.log`). To see the output
+directly in the terminal again: `BRAVE_LOG=terminal ./brave-bwrap.sh example`
+
 
 ### Built-in profiles vs. bwrap
 

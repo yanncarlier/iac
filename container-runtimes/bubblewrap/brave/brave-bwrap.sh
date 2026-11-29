@@ -28,6 +28,9 @@
 #   BRAVE_PROXY="socks5://host:port" (default: none)
 #   BRAVE_EXTRA_FLAGS="--flag1 --flag2"
 #   BRAVE_BIN=/path/to/brave-browser (default: auto-detect)
+#   BRAVE_LOG=off|terminal|/path.log (default: off = discard browser output
+#                                     like brave-launch-all.sh; "terminal" =
+#                                     show it; a path = log to that file)
 #   BRAVE_DIE_WITH_PARENT=1|0        (default: 0; 1 = tie the sandbox to the
 #                                     launching process, killing it when that
 #                                     process exits. Do NOT enable this for
@@ -47,7 +50,8 @@ die() {
 }
 
 usage() {
-    sed -n '3,30p' "$0" | sed 's/^# \{0,1\}//'
+    # Print the whole comment header after the shebang.
+    awk 'NR>1 && /^#/ { sub(/^# ?/, ""); print; next } NR>1 { exit }' "$0"
     exit "${1:-0}"
 }
 
@@ -114,6 +118,7 @@ CONF_FILE="$BASE_DIR/$NAME.conf"
 : "${BRAVE_PROXY:=}"
 : "${BRAVE_EXTRA_FLAGS:=}"
 : "${BRAVE_BIN:=}"
+: "${BRAVE_LOG:=off}"
 : "${BRAVE_DIE_WITH_PARENT:=0}"
 
 mkdir -p "$BASE_DIR"
@@ -334,10 +339,35 @@ if [ -n "$BRAVE_EXTRA_FLAGS" ]; then
 fi
 
 # ------------------------------------------------------------ launch
+# Where browser output (stdout + stderr) goes. Chromium/Brave is chatty:
+# every D-Bus probe it cannot satisfy inside the sandbox (the host bus is
+# deliberately not passed in) prints an ERROR line, and that is harmless.
+# Default is /dev/null, like brave-launch-all.sh. Use BRAVE_LOG=terminal to
+# see the output, or BRAVE_LOG=name.log to keep it for debugging.
+LOG_TARGET=""
+case "$BRAVE_LOG" in
+    off|none|auto)  LOG_TARGET="/dev/null" ;;
+    terminal)       LOG_TARGET="" ;;
+    /*)             LOG_TARGET="$BRAVE_LOG" ;;
+    *)              LOG_TARGET="$BASE_DIR/$BRAVE_LOG" ;;
+esac
+
 echo "Starting Brave instance '$NAME'"
 echo "  Data directory : $INSTANCE_DIR"
 echo "  Display backend: $BRAVE_OZONE"
 
-exec bwrap "${BWRAP_ARGS[@]}" \
-    "$LAUNCHER_REAL" "${BRAVE_FLAGS[@]}" "$@" \
-    3<<<"$PASSWD_DATA" 4<<<"$GROUP_DATA" 5<<<"$MACHINE_ID_DATA"
+if [ -n "$LOG_TARGET" ]; then
+    if [ "$LOG_TARGET" != "/dev/null" ]; then
+        echo "  Log file       : $LOG_TARGET"
+        # Truncate on each launch so the log always matches the current run.
+        : > "$LOG_TARGET"
+    fi
+    exec bwrap "${BWRAP_ARGS[@]}" \
+        "$LAUNCHER_REAL" "${BRAVE_FLAGS[@]}" "$@" \
+        >> "$LOG_TARGET" 2>&1 \
+        3<<<"$PASSWD_DATA" 4<<<"$GROUP_DATA" 5<<<"$MACHINE_ID_DATA"
+else
+    exec bwrap "${BWRAP_ARGS[@]}" \
+        "$LAUNCHER_REAL" "${BRAVE_FLAGS[@]}" "$@" \
+        3<<<"$PASSWD_DATA" 4<<<"$GROUP_DATA" 5<<<"$MACHINE_ID_DATA"
+fi
