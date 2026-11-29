@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# launch-brave-all.sh
+# brave-launch-all.sh
 #
 # Start several isolated Brave instances at once.
 #
 # Usage:
-#   ./launch-brave-all.sh                      # starts the default five
-#   ./launch-brave-all.sh alpha beta gamma     # starts the names you give
+#   ./brave-launch-all.sh                      # starts the default five
+#   ./brave-launch-all.sh alpha beta gamma     # starts the names you give
 
 set -euo pipefail
 

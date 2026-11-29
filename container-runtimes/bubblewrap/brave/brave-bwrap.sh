@@ -32,7 +32,7 @@
 #                                     launching process, killing it when that
 #                                     process exits. Do NOT enable this for
 #                                     detached launches such as
-#                                     launch-brave-all.sh — the launcher exits
+#                                     brave-launch-all.sh — the launcher exits
 #                                     right after starting the instances and
 #                                     every browser would be killed.)
 
@@ -219,7 +219,7 @@ if [ -e /lib64 ]; then
 fi
 
 # --die-with-parent kills the sandbox when the process that launched bwrap
-# exits. That is exactly what happens to launch-brave-all.sh: it exits right
+# exits. That is exactly what happens to brave-launch-all.sh: it exits right
 # after starting the instances, killing every browser with it. Detached
 # launches need this OFF, so it is opt-in (see BRAVE_DIE_WITH_PARENT above).
 if [ "$BRAVE_DIE_WITH_PARENT" = "1" ]; then

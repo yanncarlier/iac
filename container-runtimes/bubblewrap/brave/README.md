@@ -14,7 +14,7 @@ cp ./brave-bwrap.sh ~/.local/bin/
 Create a config file for the instance:  
 
 ```
-./setup-brave-confs.sh example
+./brave-setup-confs.sh example
 ```
 
 This will create a config file: ~/brave-instances/example.conf
@@ -28,7 +28,7 @@ Launch
 Launch five (or more) at once  
 
 ```
-./launch-brave-all.sh alpha beta gamma
+./brave-launch-all.sh alpha beta gamma
 ```
 
 

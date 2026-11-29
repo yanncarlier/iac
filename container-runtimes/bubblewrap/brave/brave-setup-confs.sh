@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 #
-# setup-brave-confs.sh
+# brave-setup-confs.sh
 #
 # Create a per-instance config file with BRAVE_INNER_SANDBOX=0 for each
 # instance name given (or the five defaults). Existing config files are
 # never overwritten.
 #
 # Usage:
-#   chmod +x setup-brave-confs.sh
-#   ./setup-brave-confs.sh                  # work personal banking shopping testing
-#   ./setup-brave-confs.sh alpha beta       # custom names
+#   chmod +x brave-setup-confs.sh
+#   ./brave-setup-confs.sh                  # work personal banking shopping testing
+#   ./brave-setup-confs.sh alpha beta       # custom names
 
 set -euo pipefail
 
