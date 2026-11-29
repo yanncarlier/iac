@@ -8,7 +8,7 @@ chmod +x ./*.sh
 Installing
 
 ```
-cp ./brave-bwrap.sh ~/.local/bin/
+cp ./brave-bwrap.sh ./brave-launch-all.sh ./brave-setup-confs.sh ~/.local/bin/
 ```
 
 Create a config file for the instance:  
