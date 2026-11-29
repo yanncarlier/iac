@@ -8,7 +8,7 @@
 set -euo pipefail
 
 VM_NAME="btcpayvm01"
-IMAGE="ubuntu:25.10"
+IMAGE="ubuntu:26.04"
 CPUS=2
 RAM="4GB"
 DISK="30GB"
