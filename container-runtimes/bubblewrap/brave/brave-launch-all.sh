@@ -7,6 +7,11 @@
 # Usage:
 #   ./brave-launch-all.sh                      # starts the default five
 #   ./brave-launch-all.sh alpha beta gamma     # starts the names you give
+#
+# All windows open at the same initial size. The default ("1600,900") lives
+# in brave-bwrap.sh; override it for a whole run with:
+#   BRAVE_WINDOW_SIZE="1280,800" ./brave-launch-all.sh
+# or per instance with BRAVE_WINDOW_SIZE="..." in ~/brave-instances/NAME.conf.
 
 set -euo pipefail
 

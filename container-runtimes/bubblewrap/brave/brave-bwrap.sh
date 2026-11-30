@@ -27,17 +27,29 @@
 #                                     nest inside bwrap)
 #   BRAVE_PROXY="socks5://host:port" (default: none)
 #   BRAVE_EXTRA_FLAGS="--flag1 --flag2"
+#   BRAVE_WINDOW_SIZE="WIDTH,HEIGHT" (default: "1600,900", the same uniform
+#                                     size brave-launch-all.sh uses; set it
+#                                     empty in a NAME.conf to make Brave
+#                                     remember each window's last size again)
+#   BRAVE_WINDOW_POSITION="X,Y"     (default: none; honoured on X11, most
+#                                     Wayland compositors ignore positioning)
 #   BRAVE_BIN=/path/to/brave-browser (default: auto-detect)
 #   BRAVE_LOG=off|terminal|/path.log (default: off = discard browser output
 #                                     like brave-launch-all.sh; "terminal" =
-#                                     show it; a path = log to that file)
+#                                     show it (needs BRAVE_DETACH=0); a path =
+#                                     log to that file)
+#   BRAVE_DETACH=1|0                (default: 1 = start the browser detached,
+#                                     like brave-launch-all.sh: the prompt
+#                                     comes back at once and closing the
+#                                     terminal does not kill the browser.
+#                                     0 = run in the foreground and wait
+#                                     until the browser exits)
 #   BRAVE_DIE_WITH_PARENT=1|0        (default: 0; 1 = tie the sandbox to the
 #                                     launching process, killing it when that
-#                                     process exits. Do NOT enable this for
-#                                     detached launches such as
-#                                     brave-launch-all.sh — the launcher exits
-#                                     right after starting the instances and
-#                                     every browser would be killed.)
+#                                     process exits. Incompatible with
+#                                     BRAVE_DETACH=1 (the default): the script
+#                                     exits right after starting the browser,
+#                                     so it would be killed immediately.)
 
 set -euo pipefail
 
@@ -117,8 +129,11 @@ CONF_FILE="$BASE_DIR/$NAME.conf"
 : "${BRAVE_INNER_SANDBOX:=1}"
 : "${BRAVE_PROXY:=}"
 : "${BRAVE_EXTRA_FLAGS:=}"
+: "${BRAVE_WINDOW_SIZE:=1600,900}"
+: "${BRAVE_WINDOW_POSITION:=}"
 : "${BRAVE_BIN:=}"
 : "${BRAVE_LOG:=off}"
+: "${BRAVE_DETACH:=1}"
 : "${BRAVE_DIE_WITH_PARENT:=0}"
 
 mkdir -p "$BASE_DIR"
@@ -224,10 +239,12 @@ if [ -e /lib64 ]; then
 fi
 
 # --die-with-parent kills the sandbox when the process that launched bwrap
-# exits. That is exactly what happens to brave-launch-all.sh: it exits right
-# after starting the instances, killing every browser with it. Detached
-# launches need this OFF, so it is opt-in (see BRAVE_DIE_WITH_PARENT above).
+# exits. Detached launches (the default) exit right after starting the
+# browser, so the two options cannot be combined.
 if [ "$BRAVE_DIE_WITH_PARENT" = "1" ]; then
+    if [ "$BRAVE_DETACH" = "1" ]; then
+        die "BRAVE_DIE_WITH_PARENT=1 conflicts with BRAVE_DETACH=1 (the default); use BRAVE_DETACH=0."
+    fi
     BWRAP_ARGS+=(--die-with-parent)
 fi
 
@@ -333,6 +350,14 @@ if [ -n "$BRAVE_PROXY" ]; then
     BRAVE_FLAGS+=("--proxy-server=$BRAVE_PROXY")
 fi
 
+if [ -n "$BRAVE_WINDOW_SIZE" ]; then
+    BRAVE_FLAGS+=("--window-size=$BRAVE_WINDOW_SIZE")
+fi
+
+if [ -n "$BRAVE_WINDOW_POSITION" ]; then
+    BRAVE_FLAGS+=("--window-position=$BRAVE_WINDOW_POSITION")
+fi
+
 if [ -n "$BRAVE_EXTRA_FLAGS" ]; then
     read -r -a EXTRA_FLAGS_ARRAY <<< "$BRAVE_EXTRA_FLAGS"
     BRAVE_FLAGS+=("${EXTRA_FLAGS_ARRAY[@]}")
@@ -343,7 +368,8 @@ fi
 # every D-Bus probe it cannot satisfy inside the sandbox (the host bus is
 # deliberately not passed in) prints an ERROR line, and that is harmless.
 # Default is /dev/null, like brave-launch-all.sh. Use BRAVE_LOG=terminal to
-# see the output, or BRAVE_LOG=name.log to keep it for debugging.
+# see the output (foreground only), or BRAVE_LOG=name.log to keep it for
+# debugging.
 LOG_TARGET=""
 case "$BRAVE_LOG" in
     off|none|auto)  LOG_TARGET="/dev/null" ;;
@@ -356,12 +382,35 @@ echo "Starting Brave instance '$NAME'"
 echo "  Data directory : $INSTANCE_DIR"
 echo "  Display backend: $BRAVE_OZONE"
 
-if [ -n "$LOG_TARGET" ]; then
+if [ "$BRAVE_DETACH" = "1" ]; then
+    # Detached, like brave-launch-all.sh: setsid gives the instance its own
+    # session (closing this terminal won't kill it) and backgrounding returns
+    # the prompt at once. A detached browser has no terminal, so "terminal"
+    # logging falls back to /dev/null.
+    if [ -z "$LOG_TARGET" ]; then
+        echo "Note: BRAVE_LOG=terminal needs BRAVE_DETACH=0; logging to /dev/null."
+        LOG_TARGET="/dev/null"
+    fi
     if [ "$LOG_TARGET" != "/dev/null" ]; then
         echo "  Log file       : $LOG_TARGET"
         # Truncate on each launch so the log always matches the current run.
         : > "$LOG_TARGET"
     fi
+    setsid bwrap "${BWRAP_ARGS[@]}" \
+        "$LAUNCHER_REAL" "${BRAVE_FLAGS[@]}" "$@" \
+        </dev/null >>"$LOG_TARGET" 2>&1 \
+        3<<<"$PASSWD_DATA" 4<<<"$GROUP_DATA" 5<<<"$MACHINE_ID_DATA" &
+    echo "  PID            : $!"
+    exit 0
+fi
+
+# Foreground: replace this shell with bwrap and wait for the browser to exit.
+if [ "$LOG_TARGET" != "/dev/null" ]; then
+    echo "  Log file       : $LOG_TARGET"
+    # Truncate on each launch so the log always matches the current run.
+    : > "$LOG_TARGET"
+fi
+if [ -n "$LOG_TARGET" ]; then
     exec bwrap "${BWRAP_ARGS[@]}" \
         "$LAUNCHER_REAL" "${BRAVE_FLAGS[@]}" "$@" \
         >> "$LOG_TARGET" 2>&1 \

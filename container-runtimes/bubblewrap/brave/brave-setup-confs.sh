@@ -50,7 +50,29 @@ for name in "${INSTANCES[@]}"; do
 #                                     nest inside bwrap)
 #   BRAVE_PROXY="socks5://host:port" (default: none)
 #   BRAVE_EXTRA_FLAGS="--flag1 --flag2"
+#   BRAVE_WINDOW_SIZE="WIDTH,HEIGHT" (default: "1600,900", the same uniform
+#                                     size brave-launch-all.sh uses; set it
+#                                     empty in a NAME.conf to make Brave
+#                                     remember each window's last size again)
+#   BRAVE_WINDOW_POSITION="X,Y"     (default: none; honoured on X11, most
+#                                     Wayland compositors ignore positioning)
 #   BRAVE_BIN=/path/to/brave-browser (default: auto-detect)
+#   BRAVE_LOG=off|terminal|/path.log (default: off = discard browser output
+#                                     like brave-launch-all.sh; "terminal" =
+#                                     show it (needs BRAVE_DETACH=0); a path =
+#                                     log to that file)
+#   BRAVE_DETACH=1|0                (default: 1 = start the browser detached,
+#                                     like brave-launch-all.sh: the prompt
+#                                     comes back at once and closing the
+#                                     terminal does not kill the browser.
+#                                     0 = run in the foreground and wait
+#                                     until the browser exits)
+#   BRAVE_DIE_WITH_PARENT=1|0        (default: 0; 1 = tie the sandbox to the
+#                                     launching process, killing it when that
+#                                     process exits. Incompatible with
+#                                     BRAVE_DETACH=1 (the default): the script
+#                                     exits right after starting the browser,
+#                                     so it would be killed immediately.)
 
 # Brave's SUID sandbox cannot work inside bwrap, so bwrap is the sandbox.
 BRAVE_INNER_SANDBOX=0
