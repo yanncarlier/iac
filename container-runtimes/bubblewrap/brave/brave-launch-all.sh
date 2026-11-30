@@ -10,7 +10,7 @@
 #
 # All windows open at the same initial size. The default ("1600,900") lives
 # in brave-bwrap.sh; override it for a whole run with:
-#   BRAVE_WINDOW_SIZE="1280,800" ./brave-launch-all.sh
+#   BRAVE_WINDOW_SIZE="1366,1440" ./brave-launch-all.sh
 # or per instance with BRAVE_WINDOW_SIZE="..." in ~/brave-instances/NAME.conf.
 
 set -euo pipefail

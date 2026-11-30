@@ -27,7 +27,7 @@
 #                                     nest inside bwrap)
 #   BRAVE_PROXY="socks5://host:port" (default: none)
 #   BRAVE_EXTRA_FLAGS="--flag1 --flag2"
-#   BRAVE_WINDOW_SIZE="WIDTH,HEIGHT" (default: "1600,900", the same uniform
+#   BRAVE_WINDOW_SIZE="WIDTH,HEIGHT" (default: "1366,1440", the same uniform
 #                                     size brave-launch-all.sh uses; set it
 #                                     empty in a NAME.conf to make Brave
 #                                     remember each window's last size again)
@@ -129,7 +129,7 @@ CONF_FILE="$BASE_DIR/$NAME.conf"
 : "${BRAVE_INNER_SANDBOX:=1}"
 : "${BRAVE_PROXY:=}"
 : "${BRAVE_EXTRA_FLAGS:=}"
-: "${BRAVE_WINDOW_SIZE:=1600,900}"
+: "${BRAVE_WINDOW_SIZE:=1366,1440}"
 : "${BRAVE_WINDOW_POSITION:=}"
 : "${BRAVE_BIN:=}"
 : "${BRAVE_LOG:=off}"
