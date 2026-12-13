@@ -1,11 +1,11 @@
 sudo virt-install     \
     --connect qemu:///system     \
     --virt-type kvm     \
-    --name ubuntu-24.04.5-live-server-amd64     \
+    --name btcpay4     \
     --memory 2048     \
-    --disk size=1000,sparse=true     \
+    --disk size=20,sparse=true     \
     --graphics vnc     \
     --os-variant ubuntu25.04     \
-    --cdrom /run/media/y/BACKUP_1/MY_OS/Ubuntu/26/ubuntu-24.04.5-live-server-amd64.iso
+    --cdrom ./ubuntu-26.04.1-live-server-amd64.iso
     
   
